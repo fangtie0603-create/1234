@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2042">
+  <meta name="description" content="水滴的旅行：給國小五年級學生的 three.js 水循環與水資源 3D 教學遊戲">
+  <title>水滴的旅行｜3D 水循環教學遊戲</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game-shell" aria-label="水滴的旅行 3D 教學遊戲">
+    <div id="scene-root" aria-hidden="true"><canvas id="game-canvas"></canvas></div>
+    <div id="scene-fade" class="scene-fade" aria-hidden="true"></div>
+
+    <section id="title-screen" class="screen screen--title" aria-labelledby="title-heading">
+      <div class="title-card glass-card">
+        <p class="eyebrow">國小五年級自然科・水循環與水資源</p>
+        <h1 id="title-heading">水滴的旅行</h1>
+        <p class="title-lead">跟著小水滴穿越雲端、森林與城市，完成一趟守護水資源的 3D 冒險！</p>
+        <div class="title-story">
+          <span class="story-icon">💧</span>
+          <p>小水滴醒來後，發現河流的水量變少了。請向三位提問者學習水循環，找出讓水資源永續的方法吧！</p>
+        </div>
+        <button id="title-start-button" class="button button--primary button--large">開始遊戲</button>
+        <p class="title-note">建議使用最新版 Chrome、Edge、Safari 或 Firefox</p>
+      </div>
+    </section>
+
+    <section id="instructions-screen" class="screen screen--instructions is-hidden" aria-labelledby="instructions-heading">
+      <div class="instructions-card glass-card">
+        <div class="section-heading">
+          <p class="eyebrow">出發前先看這裡</p>
+          <h2 id="instructions-heading">玩法與操作</h2>
+        </div>
+        <div class="instruction-grid">
+          <article class="instruction-item"><span class="instruction-number">1</span><div><h3>移動探索</h3><p>桌機用 <b>WASD</b> 或方向鍵；手機用畫面下方的大型方向按鈕。</p></div></article>
+          <article class="instruction-item"><span class="instruction-number">2</span><div><h3>尋找發光角色</h3><p>走到發光的提問者旁邊，按 <b>Enter</b> 或「開始答題」。</p></div></article>
+          <article class="instruction-item"><span class="instruction-number">3</span><div><h3>回答水循環問題</h3><p>點選 A～D 選項，也可用鍵盤 <b>1～4</b> 作答；答錯可以再挑戰。</p></div></article>
+          <article class="instruction-item"><span class="instruction-number">4</span><div><h3>請露露提示</h3><p>每題最多扣一次分。第一次完整提示、第二次部分提示，第三次請先思考。</p></div></article>
+        </div>
+        <div class="learning-goal"><strong>學習任務：</strong>認識蒸發、凝結、降水、地表逕流與節約用水，想一想水資源為什麼需要大家一起守護。</div>
+        <div class="instructions-actions"><button id="instructions-start-button" class="button button--primary button--large">開始冒險</button><button id="instructions-back-button" class="button button--ghost">返回標題</button></div>
+      </div>
+    </section>
+
+    <section id="game-ui" class="is-hidden" aria-label="遊戲介面">
+      <header class="hud-top">
+        <div class="hud-brand"><span class="mini-drop">💧</span><span>水滴的旅行</span></div>
+        <div class="hud-stat"><span>場景</span><strong id="scene-name">雲端起點</strong></div>
+        <div class="hud-stat"><span>分數</span><strong id="score-value">0</strong></div>
+        <div class="hud-stat hud-stat--energy"><span>水滴能量</span><strong id="energy-value">💧💧💧💧💧</strong></div>
+        <div class="hud-actions"><button id="help-button" class="icon-button" title="遊戲說明">❔<span>說明</span></button><button id="mute-button" class="icon-button" title="靜音">🔊<span>音效</span></button><button id="restart-button" class="icon-button" title="重新開始">↻<span>重來</span></button></div>
+      </header>
+
+      <div class="view-panel glass-card" aria-label="視角與路線提示控制"><div class="view-row"><span>視角：<strong id="camera-status">第三人稱</strong></span><button id="view-first-button" class="view-button">第一人稱</button><button id="view-third-button" class="view-button is-selected">第三人稱</button><button id="view-switch-button" class="view-button">切換視角</button></div><div class="view-row"><span>路線提示：<strong id="route-status">開</strong></span><button id="route-toggle-button" class="route-button" aria-pressed="true">路線提示：開</button></div></div>
+      <div id="scene-notice" class="scene-notice is-hidden" role="status"></div>
+      <div class="mission-panel glass-card"><span class="mission-label">目前任務</span><strong id="mission-text">請移動到發光的提問者旁邊</strong><p id="dialogue-text">雲朵老師正在等你，一起找出水滴變成雲的方法！</p></div>
+      <div id="data-notice" class="data-notice is-hidden" role="status"></div>
+      <div id="interaction-prompt" class="interaction-prompt is-hidden"><span>✨</span><strong id="interaction-text">按 Enter／點擊開始答題</strong><button id="start-question-button" class="button button--primary">開始答題</button></div>
+
+      <div id="mobile-controls" class="mobile-controls" aria-label="手機移動控制"><button data-direction="up" class="control-button control-up" aria-label="向上移動">▲</button><button data-direction="left" class="control-button control-left" aria-label="向左移動">◀</button><button data-direction="down" class="control-button control-down" aria-label="向下移動">▼</button><button data-direction="right" class="control-button control-right" aria-label="向右移動">▶</button></div>
+      <div class="desktop-tip">WASD／方向鍵移動　・　靠近發光提問者後按 Enter</div>
+    </section>
+
+    <section id="help-overlay" class="modal-layer is-hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="instructions-card help-card glass-card">
+        <div class="section-heading">
+          <p class="eyebrow">遊戲進行中</p>
+          <h2 id="help-title">遊戲說明</h2>
+          <p class="help-intro">這是遊戲中的快速說明，不會重置目前進度。</p>
+        </div>
+        <div class="instruction-grid">
+          <article class="instruction-item"><span class="instruction-number">1</span><div><h3>移動探索</h3><p>桌機用 <b>WASD</b> 或方向鍵；手機用畫面下方的大型方向按鈕。</p></div></article>
+          <article class="instruction-item"><span class="instruction-number">2</span><div><h3>尋找發光角色</h3><p>走到發光的提問者旁邊，按 <b>Enter</b> 或「開始答題」。</p></div></article>
+          <article class="instruction-item"><span class="instruction-number">3</span><div><h3>回答水循環問題</h3><p>點選 A～D 選項，也可用鍵盤 <b>1～4</b> 作答；答錯可以再挑戰。</p></div></article>
+          <article class="instruction-item"><span class="instruction-number">4</span><div><h3>請露露提示</h3><p>每題最多扣一次分。第一次完整提示、第二次部分提示，第三次請先思考。</p></div></article>
+        </div>
+        <div class="learning-goal"><strong>學習任務：</strong>認識蒸發、凝結、降水、地表逕流與節約用水，想一想水資源為什麼需要大家一起守護。</div>
+        <div class="instructions-actions"><button id="help-close-button" class="button button--primary button--large">關閉說明，返回遊戲</button></div>
+      </div>
+    </section>
+
+    <section id="question-modal" class="modal-layer is-hidden" role="dialog" aria-modal="true" aria-labelledby="question-title">
+      <div class="question-card glass-card">
+        <div class="question-header"><div><span id="question-asker" class="question-asker">雲朵老師</span><span id="question-count" class="question-count">第 1 題</span></div><button id="question-close-button" class="close-button" aria-label="關閉題目">×</button></div>
+        <h2 id="question-title">題目載入中……</h2>
+        <div id="answer-options" class="answer-options"></div>
+        <div class="question-footer"><button id="hint-button" class="button button--hint">💡 請露露提示</button><span id="hint-count-text">本題提示 0/3</span></div>
+        <div id="hint-box" class="hint-box is-hidden" role="status"></div>
+      </div>
+    </section>
+
+    <section id="feedback-layer" class="modal-layer is-hidden" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+      <div id="feedback-card" class="feedback-card glass-card">
+        <div id="feedback-icon" class="feedback-icon">🎉</div><p id="feedback-kicker" class="eyebrow">答對了！</p><h2 id="feedback-title">太棒了！</h2><p id="feedback-message">你找到了重要線索。</p><div id="feedback-concept" class="feedback-concept"></div><button id="feedback-continue-button" class="button button--primary button--large">繼續</button>
+      </div>
+    </section>
+
+    <section id="ending-screen" class="screen is-hidden" aria-labelledby="ending-title"><div class="ending-card glass-card"><div id="ending-icon" class="ending-icon">🌈</div><p id="ending-kicker" class="eyebrow">任務完成</p><h2 id="ending-title">水循環守護隊，成功！</h2><p id="ending-message">你完成了雲端、森林與城市的學習任務。</p><div class="ending-score">最終分數 <strong id="final-score">0</strong></div><div class="ending-actions"><button id="ending-restart-button" class="button button--primary button--large">再挑戰一次</button><button id="ending-help-button" class="button button--ghost">查看玩法</button></div></div></section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="./main.js"></script>
+</body>
+</html>
